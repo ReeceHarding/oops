@@ -1,4 +1,5 @@
 require "time"
+require_relative "pause_flag"
 
 module Oops
   # Append-only JSONL log of captured commands for one shell session. A log
@@ -216,7 +217,7 @@ module Oops
     end
 
     def paused?
-      File.exist?(pause_path)
+      PauseFlag.set?(@path)
     end
 
     def pause!
@@ -239,7 +240,7 @@ module Oops
     private
 
     def pause_path
-      "#{@path}.paused"
+      PauseFlag.path(@path)
     end
 
     def running_path

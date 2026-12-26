@@ -1,5 +1,13 @@
 #!/usr/bin/env ruby
 $LOAD_PATH.unshift File.expand_path("../lib", __dir__)
-require "oops"
 
+# Prompts call `oops status` each time they are drawn, so it loads only what it
+# uses. Everything else, `record` included, loads all of oops at the start: a
+# file loaded later could come from a newer version installed in the meantime.
+if ARGV == ["status"]
+  require "oops/status"
+  exit Oops::Status.report(env: ENV, stdout: $stdout)
+end
+
+require "oops"
 exit Oops::CLI.run(ARGV)

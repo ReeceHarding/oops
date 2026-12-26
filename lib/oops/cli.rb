@@ -347,9 +347,7 @@ module Oops
         stdout.flush
       end
 
-      # `oops status`: one word on stdout. "recording" exits 0; "paused" and
-      # "off" (this shell is not recorded, or its log is gone) exit 1 without a
-      # message, so a prompt can call it.
+      # `oops status`, with --help or unexpected arguments; see Status.
       def status(args)
         usage = "usage: oops status"
         return show_usage(usage) if help_only?(args)
@@ -359,13 +357,7 @@ module Oops
           return 2
         end
 
-        path = env["OOPS_SESSION"].to_s
-        word = if path.empty? || !File.file?(path) then "off"
-               elsif SessionLog.new(path).paused? then "paused"
-               else "recording"
-               end
-        stdout.puts word
-        word == "recording" ? 0 : 1
+        Status.report(env: env, stdout: stdout)
       end
 
       # `oops clear [--all] [--dry-run]`: deletes the logs of closed tabs; with
